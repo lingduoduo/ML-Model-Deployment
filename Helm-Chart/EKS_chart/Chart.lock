@@ -1,0 +1,9 @@
+dependencies:
+- name: redis
+  repository: https://raw.githubusercontent.com/bitnami/charts/archive-full-index/bitnami
+  version: 18.1.2
+- name: weaviate
+  repository: https://weaviate.github.io/weaviate-helm
+  version: 16.3.0
+digest: sha256:17bd96ac8b38740c89d71f7a6f76b657866bb144f87bcd8a5d17020bd3b01e73
+generated: "2026-07-06T09:03:16.580445-04:00"

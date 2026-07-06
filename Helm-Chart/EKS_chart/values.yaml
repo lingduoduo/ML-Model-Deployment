@@ -1,5 +1,11 @@
 replicaCount: 1
 
+global:
+  # Extra labels applied to every object rendered by this chart.
+  labels: {}
+  # Environment variables injected before service-specific env entries.
+  extraEnv: []
+
 image:
   repository: your-docker-registry/model-server
   pullPolicy: IfNotPresent
@@ -16,6 +22,16 @@ serviceAccount:
   automount: true
   annotations: {}
   name: ""
+
+awsEks:
+  region: us-east-1
+  irsa:
+    # Set to an IAM role ARN to annotate the ServiceAccount for IAM Roles for
+    # Service Accounts (IRSA), e.g. arn:aws:iam::123456789012:role/model-server.
+    roleArn: ""
+  ingress:
+    # Suggested class when using AWS Load Balancer Controller.
+    className: alb
 
 # Pod annotations for tracking deployments and integrations
 podAnnotations:
@@ -70,6 +86,10 @@ env: []
 # env:
 #   - name: LOG_LEVEL
 #     value: info
+#   - name: REDIS_URL
+#     value: redis://release-redis-master:6379/0
+#   - name: WEAVIATE_URL
+#     value: http://release-weaviate:8080
 
 envFrom: []
 # Example:
@@ -186,3 +206,12 @@ topologySpreadConstraints:
     whenUnsatisfiable: ScheduleAnyway
 volumes: []
 volumeMounts: []
+
+redis:
+  enabled: false
+  architecture: standalone
+  auth:
+    enabled: false
+
+weaviate:
+  enabled: false

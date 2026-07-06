@@ -5,6 +5,11 @@ image:
   repository: ghcr.io/example/model-server
   tag: latest
 
+global:
+  labels:
+    app.kubernetes.io/part-of: ml-model-deployment
+    environment: production
+
 model:
   name: production-model
   path: /models/model
@@ -64,3 +69,9 @@ autoscaling:
 podDisruptionBudget:
   enabled: true
   minAvailable: 2
+
+redis:
+  enabled: true
+
+weaviate:
+  enabled: true

@@ -15,7 +15,12 @@ fail() { echo "ASSERTION FAILED: $1" >&2; exit 1; }
 
 for env in "${ENVS[@]}"; do
   label="${env:-base}"
-  args=(--set "image.repository=${REPO_OVERRIDE}" --set "image.tag=${TAG_OVERRIDE}")
+  args=(
+    --set "image.repository=${REPO_OVERRIDE}"
+    --set "image.tag=${TAG_OVERRIDE}"
+    --set "redis.enabled=false"
+    --set "weaviate.enabled=false"
+  )
   if [ -n "$env" ]; then
     [ -f "${CHART}/${env}.yaml" ] || fail "${label}: values file ${env}.yaml not found"
     args+=(-f "${CHART}/${env}.yaml")
@@ -33,7 +38,14 @@ for env in "${ENVS[@]}"; do
   grep -q 'seccompProfile'             <<<"$out" || fail "${label}: missing seccompProfile"
   grep -q 'checksum/config'            <<<"$out" || fail "${label}: missing checksum annotation"
   grep -q 'ephemeral-storage'          <<<"$out" || fail "${label}: missing ephemeral-storage"
+  grep -q 'helm.sh/chart: eks-model-service-' <<<"$out" || fail "${label}: chart identity label not updated"
+  grep -q 'MODEL_NAME'                 <<<"$out" || fail "${label}: model env not rendered"
+  grep -q 'app.kubernetes.io/image-tag: "ci-test"' <<<"$out" || fail "${label}: image tag label not rendered"
+  if grep -q 'plugin-daemon\|dify\|qdrant\|postgresql\|minio' <<<"$out"; then fail "${label}: rendered sampled/Dify-only resources"; fi
   if grep -q 'deployment.kubernetes.io/timestamp' <<<"$out"; then fail "${label}: timestamp annotation still present"; fi
+
+  eks_out="$(helm template render "${CHART}" "${args[@]}" --set 'awsEks.irsa.roleArn=arn:aws:iam::123456789012:role/model-server')"
+  grep -q 'eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/model-server"' <<<"$eks_out" || fail "${label}: missing IRSA annotation"
 
   # Render must be deterministic (no churn).
   out2="$(helm template render "${CHART}" "${args[@]}")"
