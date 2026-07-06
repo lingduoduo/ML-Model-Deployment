@@ -2,9 +2,9 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: {{ include "mychart.fullname" . }}-model-storage
+  name: {{ include "eksModelService.fullname" . }}-model-storage
   labels:
-    {{- include "mychart.labels" . | nindent 4 }}
+    {{- include "eksModelService.labels" . | nindent 4 }}
 spec:
   accessModes:
     {{- toYaml .Values.persistence.accessModes | nindent 4 }}

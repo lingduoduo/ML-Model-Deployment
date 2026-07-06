@@ -5,6 +5,11 @@ image:
   repository: ghcr.io/example/model-server
   tag: latest
 
+global:
+  labels:
+    app.kubernetes.io/part-of: ml-model-deployment
+    environment: staging
+
 model:
   name: staging-model
   path: /models/model
@@ -17,9 +22,11 @@ resources:
   requests:
     cpu: 250m
     memory: 512Mi
+    ephemeral-storage: 1Gi
   limits:
     cpu: "1"
     memory: 1Gi
+    ephemeral-storage: 2Gi
 
 # Enable startup probe for slow-starting models in staging
 startupProbe:
@@ -33,3 +40,9 @@ startupProbe:
 
 ingress:
   enabled: false
+
+redis:
+  enabled: true
+
+weaviate:
+  enabled: true
